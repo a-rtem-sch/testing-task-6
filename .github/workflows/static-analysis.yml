@@ -1,0 +1,37 @@
+name: Static analysis and tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-analysis.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install dependencies
+        run: python -m pip install -r requirements-analysis.txt
+      - name: Run sequential checks and publish job summary
+        run: python scripts/run_analysis.py
+      - name: Upload Markdown report
+        if: always() && hashFiles('analysis-report.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: analysis-report.md
+          if-no-files-found: error

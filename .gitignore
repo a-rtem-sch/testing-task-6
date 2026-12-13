@@ -1,0 +1,9 @@
+.venv/
+.idea/
+__pycache__/
+.pytest_cache/
+.black_cache/
+.pyrefly/
+analysis-report.md
+server-diagnosis.log
+/server/accounts.*
